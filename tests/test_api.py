@@ -1,7 +1,8 @@
 """Tests for the KinderpediaAPI client."""
 
+from unittest.mock import AsyncMock, MagicMock, patch
+
 import pytest
-from unittest.mock import AsyncMock, patch, MagicMock
 from aiohttp import ClientError, ClientSession
 
 from custom_components.kinderpedia.api import (
@@ -9,7 +10,7 @@ from custom_components.kinderpedia.api import (
     KinderpediaAuthError,
     KinderpediaConnectionError,
 )
-from tests.conftest import MOCK_LOGIN_RESPONSE, MOCK_CORE_RESPONSE, MOCK_TIMELINE_RAW, MOCK_NEWSFEED_RAW
+from tests.conftest import MOCK_CORE_RESPONSE, MOCK_LOGIN_RESPONSE, MOCK_NEWSFEED_RAW, MOCK_TIMELINE_RAW
 
 
 def _make_response(status, json_data):

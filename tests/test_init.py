@@ -2,13 +2,14 @@
 
 from unittest.mock import AsyncMock, MagicMock, patch
 
-from homeassistant.core import HomeAssistant
+import pytest
 from homeassistant.config_entries import ConfigEntryState
+from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ServiceValidationError
 
-from custom_components.kinderpedia.const import DOMAIN
 from custom_components.kinderpedia.api import KinderpediaAuthError, KinderpediaConnectionError
-
-from tests.conftest import MOCK_CHILD, MOCK_TIMELINE_RAW, MOCK_NEWSFEED_RAW
+from custom_components.kinderpedia.const import DOMAIN
+from tests.conftest import MOCK_CHILD, MOCK_NEWSFEED_RAW, MOCK_TIMELINE_RAW
 
 
 def _mock_history_store():
@@ -98,4 +99,8 @@ async def test_unload_entry(hass: HomeAssistant, mock_config_entry):
 
     result = await hass.config_entries.async_unload(mock_config_entry.entry_id)
     assert result is True
-    assert not hass.services.has_service(DOMAIN, "backfill_history")
+    # The service belongs to the integration, not the entry: it stays registered
+    # and refuses to run while no account is loaded.
+    assert hass.services.has_service(DOMAIN, "backfill_history")
+    with pytest.raises(ServiceValidationError):
+        await hass.services.async_call(DOMAIN, "backfill_history", blocking=True)

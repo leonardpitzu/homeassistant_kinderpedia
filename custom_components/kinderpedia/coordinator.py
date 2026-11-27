@@ -6,7 +6,8 @@ import asyncio
 import logging
 import re
 from dataclasses import dataclass
-from datetime import date as date_cls, timedelta
+from datetime import date as date_cls
+from datetime import timedelta
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
@@ -202,7 +203,8 @@ class KinderpediaDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         hass: HomeAssistant,
         api: KinderpediaAPI,
         initial_children: list | None = None,
-        config_entry: ConfigEntry | None = None,
+        *,
+        config_entry: ConfigEntry,
     ) -> None:
         self.api = api
         # Children already fetched during setup; consumed on the first refresh

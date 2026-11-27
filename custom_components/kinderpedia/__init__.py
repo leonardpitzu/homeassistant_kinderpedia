@@ -6,8 +6,10 @@ import logging
 
 from homeassistant.const import CONF_EMAIL, CONF_PASSWORD
 from homeassistant.core import HomeAssistant, ServiceCall
-from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
+from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady, ServiceValidationError
+from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.event import async_track_time_change
+from homeassistant.helpers.typing import ConfigType
 from homeassistant.util import dt as dt_util
 
 from .api import KinderpediaAPI, KinderpediaAuthError, KinderpediaConnectionError
@@ -24,8 +26,16 @@ _LOGGER = logging.getLogger(__name__)
 
 SERVICE_BACKFILL = "backfill_history"
 
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+
 _ARCHIVE_HOUR = 3
 _MONDAY = 0
+
+
+async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
+    """Register the services once, for the whole run, whatever entries are loaded."""
+    _async_register_services(hass)
+    return True
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: KinderpediaConfigEntry) -> bool:
@@ -87,18 +97,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: KinderpediaConfigEntry) 
 
     entry.async_create_background_task(hass, _initial_backfill(), "kinderpedia_backfill")
 
-    _async_register_services(hass)
-
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: KinderpediaConfigEntry) -> bool:
     """Unload a config entry."""
-    unload_ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
-    if unload_ok and len(hass.config_entries.async_loaded_entries(DOMAIN)) <= 1:
-        hass.services.async_remove(DOMAIN, SERVICE_BACKFILL)
-    return unload_ok
+    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
 
 
 def _child_key(child: dict) -> str:
@@ -126,13 +131,13 @@ async def _async_ensure_store(
 
 
 def _async_register_services(hass: HomeAssistant) -> None:
-    """Register integration services once."""
-    if hass.services.has_service(DOMAIN, SERVICE_BACKFILL):
-        return
+    """Register the integration services."""
 
     async def _handle_backfill(call: ServiceCall) -> None:
         """Re-run the historical backfill for every configured account."""
-        for entry in hass.config_entries.async_loaded_entries(DOMAIN):
+        if not (entries := hass.config_entries.async_loaded_entries(DOMAIN)):
+            raise ServiceValidationError("No Kinderpedia account is loaded")
+        for entry in entries:
             runtime: KinderpediaRuntimeData = entry.runtime_data
             for child in _entry_children(entry):
                 store = await _async_ensure_store(hass, runtime.history_stores, _child_key(child))

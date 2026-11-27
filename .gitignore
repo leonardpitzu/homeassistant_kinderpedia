@@ -221,3 +221,6 @@ __marimo__/
 
 # Agent memory (local only — never publish)
 AGENTS.md
+
+# Internal debug tools
+tools/

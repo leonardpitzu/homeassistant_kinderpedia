@@ -1,29 +1,33 @@
 [project]
 name = "kinderpedia"
-version = "1.1.2"
+version = "1.2.0"
 description = "Kinderpedia Home Assistant integration"
-requires-python = ">=3.13"
+requires-python = ">=3.14"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+# Let Home Assistant install its httpx alias before respx is imported
+addopts = "-p no:respx"
+pythonpath = ["."]
 
 [tool.ruff]
-target-version = "py313"
+target-version = "py314"
 line-length = 120
 
 [tool.ruff.lint]
 select = [
-    "E",    # pycodestyle errors
-    "W",    # pycodestyle warnings
-    "F",    # pyflakes
-    "UP",   # pyupgrade
-    "B",    # flake8-bugbear
-    "SIM",  # flake8-simplify
-    "LOG",  # flake8-logging
+    "E",   # pycodestyle errors
+    "F",   # pyflakes (undefined names, unused imports)
+    "W",   # pycodestyle warnings
+    "B",   # flake8-bugbear (common bug patterns)
+    "I",   # isort (import ordering)
+    "UP",  # pyupgrade
 ]
 ignore = [
-    "E501",   # line too long (handled by formatter)
+    "E501",  # line too long - handled by line-length
+    "W293",  # blank line contains whitespace
 ]
 
 [tool.ruff.lint.isort]

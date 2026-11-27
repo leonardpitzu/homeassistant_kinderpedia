@@ -21,7 +21,8 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from datetime import date as date_cls, timedelta
+from datetime import date as date_cls
+from datetime import timedelta
 
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError

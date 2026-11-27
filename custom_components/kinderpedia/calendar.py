@@ -9,7 +9,7 @@ from typing import Any
 
 from homeassistant.components.calendar import CalendarEntity, CalendarEvent
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN
@@ -38,7 +38,7 @@ def _as_datetime(value: date | datetime) -> datetime:
 async def async_setup_entry(
     hass: HomeAssistant,
     config_entry: KinderpediaConfigEntry,
-    async_add_entities: AddEntitiesCallback,
+    async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Set up Kinderpedia calendar entities."""
     runtime = config_entry.runtime_data

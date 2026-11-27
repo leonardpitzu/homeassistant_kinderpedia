@@ -7,8 +7,9 @@
   "config_flow": true,
   "dependencies": [],
   "documentation": "https://github.com/leonardpitzu/homeassistant_kinderpedia",
+  "integration_type": "hub",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/leonardpitzu/homeassistant_kinderpedia/issues",
   "requirements": [],
-  "version": "1.1.2"
+  "version": "1.2.0"
 }

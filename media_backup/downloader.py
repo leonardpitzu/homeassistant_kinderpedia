@@ -4,10 +4,11 @@ import os
 import re
 import sys
 import time
-import requests
-import piexif
-from pathlib import Path
 from datetime import datetime
+from pathlib import Path
+
+import piexif
+import requests
 
 try:
     import yt_dlp

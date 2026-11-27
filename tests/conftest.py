@@ -1,13 +1,12 @@
 """Shared fixtures for Kinderpedia tests."""
 
 import threading
-
-import pytest
 from unittest.mock import AsyncMock, patch
 
+import pytest
 from homeassistant.const import CONF_EMAIL, CONF_PASSWORD
 from homeassistant.core import HomeAssistant
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.kinderpedia.const import DOMAIN
 

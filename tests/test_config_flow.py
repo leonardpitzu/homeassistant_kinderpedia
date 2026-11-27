@@ -3,14 +3,13 @@
 from unittest.mock import AsyncMock, patch
 
 from homeassistant import config_entries
-from homeassistant.core import HomeAssistant
 from homeassistant.const import CONF_EMAIL, CONF_PASSWORD
+from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 
-from custom_components.kinderpedia.const import DOMAIN
 from custom_components.kinderpedia.api import KinderpediaAuthError, KinderpediaConnectionError
-
-from tests.conftest import MOCK_EMAIL, MOCK_PASSWORD, MOCK_CHILD
+from custom_components.kinderpedia.const import DOMAIN
+from tests.conftest import MOCK_CHILD, MOCK_EMAIL, MOCK_PASSWORD
 
 
 async def test_user_form_shown(hass: HomeAssistant):

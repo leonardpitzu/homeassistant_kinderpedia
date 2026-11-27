@@ -77,7 +77,8 @@ class KinderpediaAPI:
         except (aiohttp.ClientError, TimeoutError, ValueError) as err:
             raise KinderpediaConnectionError(f"Connection failed: {err}") from err
 
-        _LOGGER.debug("Login response: %s", data)
+        # The response carries the session token: log its shape, never its values.
+        _LOGGER.debug("Login response keys: %s", sorted(data) if isinstance(data, dict) else type(data).__name__)
 
         if not isinstance(data, dict):
             raise KinderpediaAuthError("Login failed: malformed response")
@@ -88,7 +89,7 @@ class KinderpediaAPI:
         if not self.token:
             raise KinderpediaAuthError("Login failed: missing token")
 
-        _LOGGER.debug("Login token: %s", self.token)
+        _LOGGER.debug("Login succeeded, token valid until %s", self.token_expiry)
 
     def _headers(self, child_id: int | None = None, kindergarten_id: int | None = None) -> dict[str, str]:
         """Build request headers for an authenticated call."""
@@ -143,7 +144,8 @@ class KinderpediaAPI:
         """Return the active children on this account."""
         _LOGGER.debug("Fetching core data from %s", CORE_URL)
         data = await self._get_json(CORE_URL, "Core data fetch")
-        _LOGGER.debug("Core response: %s", data)
+        # The core document holds the children's personal data: log its shape only.
+        _LOGGER.debug("Core response keys: %s", sorted(data) if isinstance(data, dict) else type(data).__name__)
 
         result_data = data.get("result", {}) if isinstance(data, dict) else {}
         accounts = result_data.get("available_accounts", []) or []

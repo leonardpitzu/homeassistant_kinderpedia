@@ -1,5 +1,6 @@
 """Tests for the Kinderpedia history store."""
 
+from datetime import date
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -11,8 +12,6 @@ from custom_components.kinderpedia.history import (
     _has_real_data,
     _monday_of,
 )
-from datetime import date
-
 
 # ---------------------------------------------------------------------------
 # Helpers

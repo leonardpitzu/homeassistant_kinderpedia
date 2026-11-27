@@ -6,7 +6,7 @@ from typing import Any
 
 from homeassistant.components.sensor import SensorEntity
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .const import DOMAIN, SCHOOL_WEEKDAYS
 from .coordinator import KinderpediaConfigEntry, KinderpediaDataUpdateCoordinator
@@ -23,7 +23,7 @@ _WEEK_SENSORS: tuple[tuple[str, str], ...] = (
 async def async_setup_entry(
     hass: HomeAssistant,
     config_entry: KinderpediaConfigEntry,
-    async_add_entities: AddEntitiesCallback,
+    async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Set up Kinderpedia sensors, including children discovered later."""
     coordinator = config_entry.runtime_data.coordinator
@@ -116,8 +116,8 @@ class KinderpediaWeekSensor(KinderpediaChildEntity, SensorEntity):
         self._attr_name = f"{first_name.lower()} {sensor_type.replace('_', ' ')}"
 
     @property
-    def native_value(self) -> str:
-        return (self._last_updated or "")[:10]  # date portion
+    def native_value(self) -> str | None:
+        return self._last_updated[:10] if self._last_updated else None  # date portion
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
