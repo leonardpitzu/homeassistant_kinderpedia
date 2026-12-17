@@ -24,8 +24,9 @@ _LOGGER = logging.getLogger(__name__)
 
 _FOOD_TYPE_MAP = {"md": "breakfast", "mp": "lunch", "mp2": "lunch", "g": "snack"}
 _LUNCH_TYPES = ("mp", "mp2")
-# Kinderpedia omits the zero part: "1 h", "45 min", "1 h and 30 min".
-_NAP_HOURS = re.compile(r"(\d+)\s*h\b")
+# Kinderpedia omits the zero part: "1 h", "45 min", "1 h and 30 min". The
+# hours may also run straight into the minutes ("2h29min"), so no word boundary.
+_NAP_HOURS = re.compile(r"(\d+)\s*h")
 _NAP_MINUTES = re.compile(r"(\d+)\s*min")
 
 

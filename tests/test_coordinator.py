@@ -116,6 +116,12 @@ class TestParseTimeline:
         result = _parse_timeline(raw)
         assert result["monday"]["nap_duration"] == 60
 
+    def test_nap_compact_hours_and_minutes(self):
+        """Hours written straight into the minutes still count (issue #62)."""
+        for subtitle, expected in (("2h29min", 149), ("2h 12min", 132), ("2 h 31 min", 151)):
+            raw = _make_week({"data": [{"id": "nap", "subtitle": subtitle}]})
+            assert _parse_timeline(raw)["monday"]["nap_duration"] == expected, subtitle
+
     def test_nap_in_progress_has_no_duration(self):
         """A nap with a start but no end yet has no duration, not zero."""
         raw = _make_week({
